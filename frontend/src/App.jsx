@@ -1,4 +1,31 @@
+import { useEffect, useState } from 'react'
+
 function App() {
+  const [backendStatus, setBackendStatus] = useState('Checking...')
+  const [backendHealthy, setBackendHealthy] = useState(false)
+
+  useEffect(() => {
+    async function checkBackend() {
+      try {
+        const response = await fetch('/api/health')
+
+        if (!response.ok) {
+          throw new Error('Backend request failed')
+        }
+
+        const data = await response.json()
+
+        setBackendStatus(data.status)
+        setBackendHealthy(data.status === 'healthy')
+      } catch {
+        setBackendStatus('Unavailable')
+        setBackendHealthy(false)
+      }
+    }
+
+    checkBackend()
+  }, [])
+
   return (
     <div className="app">
       <header className="app-header">
@@ -49,16 +76,26 @@ function App() {
             <div>
               <strong>Frontend Initialized</strong>
               <p>
-                The React + Vite frontend is running independently.
-                Backend integration will be established in a later
-                Phase 1 step.
+                The React + Vite frontend is running and connected to the
+                FastAPI backend through an HTTP API request.
+              </p>
+            </div>
+          </div>
+
+          <div className="status-card">
+            <span className="status-indicator"></span>
+            <div>
+              <strong>Backend Health</strong>
+              <p>
+                Status: {backendStatus}
+                {backendHealthy ? ' ✓' : ''}
               </p>
             </div>
           </div>
         </section>
       </main>
     </div>
-  );
+  )
 }
 
-export default App;
+export default App
